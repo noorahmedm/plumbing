@@ -7,27 +7,36 @@ use App\Core\View;
         <p class="text-muted small mb-0">Live balances computed strictly from posted sales, receipts, returns, and adjustments.</p>
     </div>
     <a href="<?= View::url('/khata/overdue') ?>" class="btn btn-outline-danger btn-sm">
-        <i class="bi bi-alarm me-1"></i> Overdue Aging (<?= (int) $overdueCount ?>)
+        <i class="bi bi-alarm me-1"></i> Overdue Aging (<span class="tabular-nums"><?= (int) $overdueCount ?></span>)
     </a>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="kpi-card">
-            <div class="text-muted small">Total Receivables (Udhaar)</div>
-            <div class="h4 fw-bold text-danger mt-1 mb-0"><?= View::formatInr($totalReceivable) ?></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-medium">Total Receivables (Udhaar)</span>
+                <span class="kpi-icon stitch-icon-danger"><i class="bi bi-person-exclamation"></i></span>
+            </div>
+            <div class="h4 fw-bold text-danger mb-0 tabular-nums"><?= View::formatInr($totalReceivable) ?></div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="kpi-card">
-            <div class="text-muted small">Customer Advances</div>
-            <div class="h4 fw-bold text-success mt-1 mb-0"><?= View::formatInr($totalAdvance) ?></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-medium">Customer Advances</span>
+                <span class="kpi-icon stitch-icon-success"><i class="bi bi-wallet2"></i></span>
+            </div>
+            <div class="h4 fw-bold text-success mb-0 tabular-nums"><?= View::formatInr($totalAdvance) ?></div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="kpi-card">
-            <div class="text-muted small">Overdue Invoices</div>
-            <div class="h4 fw-bold text-warning mt-1 mb-0"><?= (int) $overdueCount ?></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-medium">Overdue Invoices</span>
+                <span class="kpi-icon stitch-icon-warning"><i class="bi bi-alarm"></i></span>
+            </div>
+            <div class="h4 fw-bold mb-0 tabular-nums" style="color:#855300;"><?= (int) $overdueCount ?></div>
         </div>
     </div>
 </div>
@@ -42,17 +51,17 @@ use App\Core\View;
     </form>
 </div>
 
-<div class="erp-card">
+<div class="erp-card overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
                     <th>Customer</th>
                     <th>Phone</th>
-                    <th>Credit Limit</th>
-                    <th>Total Billed</th>
-                    <th>Total Collected</th>
-                    <th>Net Balance</th>
+                    <th class="text-end">Credit Limit</th>
+                    <th class="text-end">Total Billed</th>
+                    <th class="text-end">Total Collected</th>
+                    <th class="text-end">Net Balance</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -64,12 +73,18 @@ use App\Core\View;
                 ?>
                 <tr>
                     <td class="fw-semibold"><?= View::e($c['name']) ?></td>
-                    <td class="small text-muted"><?= View::e($c['phone'] ?? '-') ?></td>
-                    <td class="small"><?= (float) $c['credit_limit'] > 0 ? View::formatInr($c['credit_limit']) : 'None' ?></td>
-                    <td class="small"><?= View::formatInr($c['total_sales']) ?></td>
-                    <td class="small text-success"><?= View::formatInr($collected) ?></td>
-                    <td class="fw-bold <?= $bal > 0 ? 'text-danger' : ($bal < 0 ? 'text-success' : 'text-muted') ?>">
-                        <?= View::formatInr(abs($bal)) ?> <?= $bal > 0 ? 'Dr' : ($bal < 0 ? 'Cr (Adv)' : '') ?>
+                    <td class="small font-monospace text-muted"><?= View::e($c['phone'] ?? '-') ?></td>
+                    <td class="small text-end tabular-nums"><?= (float) $c['credit_limit'] > 0 ? View::formatInr($c['credit_limit']) : 'None' ?></td>
+                    <td class="small text-end tabular-nums"><?= View::formatInr($c['total_sales']) ?></td>
+                    <td class="small text-success text-end tabular-nums"><?= View::formatInr($collected) ?></td>
+                    <td class="text-end tabular-nums">
+                        <?php if ($bal > 0): ?>
+                            <span class="stitch-pill stitch-pill-danger"><?= View::formatInr($bal) ?> Dr</span>
+                        <?php elseif ($bal < 0): ?>
+                            <span class="stitch-pill stitch-pill-success"><?= View::formatInr(abs($bal)) ?> Cr (Adv)</span>
+                        <?php else: ?>
+                            <span class="text-muted small">Settled</span>
+                        <?php endif; ?>
                     </td>
                     <td class="text-end">
                         <a href="<?= View::url('/khata/customers/' . (int) $c['id']) ?>" class="btn btn-sm btn-primary">Open Khata</a>

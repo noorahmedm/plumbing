@@ -23,23 +23,32 @@ $g1 = $gst['gstr1'];
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="kpi-card">
-            <div class="text-muted small">GSTR-3B (3.1) Output GST Liability</div>
-            <div class="h4 fw-bold text-danger mt-1 mb-1"><?= View::formatInr($g3b['total_output_tax']) ?></div>
-            <div class="small text-muted">C: <?= View::formatInr($g3b['outward_cgst']) ?> | S: <?= View::formatInr($g3b['outward_sgst']) ?> | I: <?= View::formatInr($g3b['outward_igst']) ?></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-medium">GSTR-3B (3.1) Output GST Liability</span>
+                <span class="kpi-icon stitch-icon-danger"><i class="bi bi-arrow-up-right-circle"></i></span>
+            </div>
+            <div class="h4 fw-bold text-danger mb-1 tabular-nums"><?= View::formatInr($g3b['total_output_tax']) ?></div>
+            <div class="small text-muted tabular-nums">C: <?= View::formatInr($g3b['outward_cgst']) ?> | S: <?= View::formatInr($g3b['outward_sgst']) ?> | I: <?= View::formatInr($g3b['outward_igst']) ?></div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="kpi-card">
-            <div class="text-muted small">GSTR-3B (4) Eligible Input Tax Credit (ITC)</div>
-            <div class="h4 fw-bold text-success mt-1 mb-1"><?= View::formatInr($g3b['total_itc']) ?></div>
-            <div class="small text-muted">C: <?= View::formatInr($g3b['itc_cgst']) ?> | S: <?= View::formatInr($g3b['itc_sgst']) ?> | I: <?= View::formatInr($g3b['itc_igst']) ?></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-medium">GSTR-3B (4) Eligible Input Tax Credit (ITC)</span>
+                <span class="kpi-icon stitch-icon-success"><i class="bi bi-arrow-down-left-circle"></i></span>
+            </div>
+            <div class="h4 fw-bold text-success mb-1 tabular-nums"><?= View::formatInr($g3b['total_itc']) ?></div>
+            <div class="small text-muted tabular-nums">C: <?= View::formatInr($g3b['itc_cgst']) ?> | S: <?= View::formatInr($g3b['itc_sgst']) ?> | I: <?= View::formatInr($g3b['itc_igst']) ?></div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="kpi-card">
-            <div class="text-muted small">Net GST Payable / (ITC Credit)</div>
-            <div class="h4 fw-bold text-primary mt-1 mb-1"><?= View::formatInr($g3b['net_gst_payable']) ?></div>
-            <div class="small text-muted">Outward Taxable: <?= View::formatInr($g3b['outward_taxable']) ?></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-medium">Net GST Payable / (ITC Credit)</span>
+                <span class="kpi-icon stitch-icon-primary"><i class="bi bi-bank2"></i></span>
+            </div>
+            <div class="h4 fw-bold mb-1 tabular-nums" style="color:#17365D;"><?= View::formatInr($g3b['net_gst_payable']) ?></div>
+            <div class="small text-muted tabular-nums">Outward Taxable: <?= View::formatInr($g3b['outward_taxable']) ?></div>
         </div>
     </div>
 </div>

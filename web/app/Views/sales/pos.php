@@ -6,128 +6,167 @@ $catalogJson = json_encode($posCatalog, JSON_UNESCAPED_UNICODE);
 ?>
 <form method="POST" action="<?= View::url('/sales') ?>" id="posForm">
     <?= Csrf::field() ?>
-    <div class="row g-3">
-        <!-- Left: Product Search & Barcode Scan -->
-        <div class="col-lg-5">
-            <div class="erp-card p-3 h-100">
-                <div class="input-group mb-3">
-                    <span class="input-group-text bg-primary text-white"><i class="bi bi-upc-scan"></i></span>
-                    <input type="text" id="posSearchInput" class="form-control" placeholder="Scan barcode or search name / SKU..." autofocus>
+    <div class="row g-3 align-items-start">
+        <!-- Left (7 cols on XL): Terminal Bar, Barcode Search & 3-Column Product Quick-Add Grid -->
+        <div class="col-xl-7">
+            <div class="erp-card p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <h2 class="h5 fw-bold mb-0">Counter POS Terminal #1</h2>
+                        <span class="stitch-pill stitch-pill-success">Online</span>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Price Tier">
+                        <button type="button" class="btn btn-primary pos-tier-btn" data-tier="retail">Retail</button>
+                        <button type="button" class="btn btn-outline-secondary pos-tier-btn" data-tier="wholesale">Wholesale</button>
+                    </div>
                 </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted"><i class="bi bi-upc-scan"></i></span>
+                    <input type="text" id="posSearchInput" class="form-control" placeholder="Scan barcode or search product name / SKU (F2)..." autofocus>
+                    <button type="button" class="btn btn-outline-secondary" id="posFocusSearchBtn" title="Focus search (F2)">
+                        <i class="bi bi-keyboard me-1"></i>F2
+                    </button>
+                </div>
+            </div>
 
-                <div class="list-group overflow-auto" id="posProductList" style="max-height: 520px;">
-                    <?php foreach ($posCatalog as $item): ?>
-                        <button type="button" class="list-group-item list-group-item-action pos-product-btn"
-                                data-variant-id="<?= (int) $item['variant_id'] ?>"
-                                data-search="<?= View::e(strtolower($item['product_name'] . ' ' . $item['variant_name'] . ' ' . $item['sku'] . ' ' . ($item['barcode'] ?? ''))) ?>">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <div class="fw-semibold small"><?= View::e($item['product_name']) ?></div>
-                                    <div class="text-muted" style="font-size:0.75rem;">
-                                        <?= View::e($item['variant_name']) ?> &bull; <span class="font-monospace"><?= View::e($item['sku']) ?></span>
-                                    </div>
+            <div class="row g-2 overflow-auto" id="posProductList" style="max-height: 620px;">
+                <?php foreach ($posCatalog as $item): ?>
+                    <?php $isLow = (float) $item['stock_qty'] <= 5; ?>
+                    <div class="col-sm-6 col-md-4 pos-product-wrap"
+                         data-search="<?= View::e(strtolower($item['product_name'] . ' ' . $item['variant_name'] . ' ' . $item['sku'] . ' ' . ($item['barcode'] ?? ''))) ?>">
+                        <button type="button" class="pos-grid-card pos-product-btn" data-variant-id="<?= (int) $item['variant_id'] ?>">
+                            <div class="w-100">
+                                <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
+                                    <span class="fw-semibold small lh-sm text-dark"><?= View::e($item['product_name']) ?></span>
+                                    <span class="badge text-bg-light border font-monospace" style="font-size:0.65rem;"><?= View::e($item['base_unit_code']) ?></span>
                                 </div>
-                                <div class="text-end">
-                                    <div class="fw-bold text-primary small"><?= View::formatInr($item['retail_price']) ?>/<?= View::e($item['base_unit_code']) ?></div>
-                                    <div class="text-muted" style="font-size:0.72rem;">Stock: <?= number_format((float) $item['stock_qty'], 2) ?> <?= View::e($item['base_unit_code']) ?></div>
+                                <div class="text-muted font-monospace mb-1" style="font-size:0.7rem;"><?= View::e($item['variant_name']) ?> &bull; <?= View::e($item['sku']) ?></div>
+                                <div class="small <?= $isLow ? 'text-danger fw-medium' : 'text-muted' ?>" style="font-size:0.72rem;">
+                                    Stock: <span class="tabular-nums"><?= number_format((float) $item['stock_qty'], 2) ?> <?= View::e($item['base_unit_code']) ?></span> &bull; GST <?= View::e($item['gst_rate']) ?>%
                                 </div>
                             </div>
+                            <div class="d-flex justify-content-between align-items-center w-100 pt-2 mt-2 border-top">
+                                <span class="fw-bold tabular-nums pos-card-price" style="color:#17365D;"
+                                      data-retail="<?= View::e($item['retail_price']) ?>"
+                                      data-wholesale="<?= View::e($item['wholesale_price']) ?>">
+                                    <?= View::formatInr($item['retail_price']) ?>
+                                </span>
+                                <span class="small fw-semibold text-primary">+ Add</span>
+                            </div>
                         </button>
-                    <?php endforeach; ?>
-                </div>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
 
-        <!-- Right: Cart & Billing Controls -->
-        <div class="col-lg-7">
-            <div class="erp-card p-3 mb-3">
-                <div class="row g-2">
-                    <div class="col-md-4">
-                        <label class="form-label small fw-medium mb-1">Customer *</label>
-                        <select name="customer_id" id="posCustomerSelect" class="form-select form-select-sm" required>
-                            <?php foreach ($customers as $c): ?>
-                                <option value="<?= (int) $c['id'] ?>" data-state="<?= View::e($c['state_code']) ?>" data-type="<?= View::e($c['customer_type']) ?>">
-                                    <?= View::e($c['name']) ?> <?= (float) $c['outstanding_balance'] > 0 ? '(Due: ₹' . number_format((float) $c['outstanding_balance'], 0) . ')' : '' ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+        <!-- Right (5 cols on XL): Customer Selector, Live Cart & GST Totals -->
+        <div class="col-xl-5">
+            <div class="erp-card overflow-hidden">
+                <div class="p-3 border-bottom bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-semibold text-muted">BILLING DETAILS</span>
+                        <a href="<?= View::url('/customers') ?>" class="small fw-medium text-decoration-none">+ New Customer</a>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-medium mb-1">Warehouse *</label>
-                        <select name="warehouse_id" class="form-select form-select-sm" required>
-                            <?php foreach ($warehouses as $w): ?>
-                                <option value="<?= (int) $w['id'] ?>"><?= View::e($w['name']) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-medium mb-1">Price Tier</label>
-                        <select name="price_tier" id="posPriceTier" class="form-select form-select-sm">
-                            <option value="retail">Retail</option>
-                            <option value="wholesale">Wholesale</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-medium mb-1">Invoice Date</label>
-                        <input type="date" name="invoice_date" value="<?= date('Y-m-d') ?>" class="form-control form-control-sm" required>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium mb-1">Customer *</label>
+                            <select name="customer_id" id="posCustomerSelect" class="form-select form-select-sm" required>
+                                <?php foreach ($customers as $c): ?>
+                                    <option value="<?= (int) $c['id'] ?>" data-state="<?= View::e($c['state_code']) ?>" data-type="<?= View::e($c['customer_type']) ?>">
+                                        <?= View::e($c['name']) ?> <?= (float) $c['outstanding_balance'] > 0 ? '(Due: ₹' . number_format((float) $c['outstanding_balance'], 0) . ')' : '' ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium mb-1">Warehouse *</label>
+                            <select name="warehouse_id" class="form-select form-select-sm" required>
+                                <?php foreach ($warehouses as $w): ?>
+                                    <option value="<?= (int) $w['id'] ?>"><?= View::e($w['name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium mb-1">Price Tier</label>
+                            <select name="price_tier" id="posPriceTier" class="form-select form-select-sm">
+                                <option value="retail">Retail</option>
+                                <option value="wholesale">Wholesale</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium mb-1">Invoice Date</label>
+                            <input type="date" name="invoice_date" value="<?= date('Y-m-d') ?>" class="form-control form-control-sm" required>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="erp-card mb-3">
-                <div class="table-responsive">
+                <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
                     <table class="table table-sm align-middle mb-0" id="posCartTable">
                         <thead class="table-light">
                             <tr>
                                 <th>Item</th>
-                                <th style="width:95px;">Unit</th>
-                                <th style="width:95px;">Qty</th>
-                                <th style="width:105px;">Rate ₹</th>
-                                <th style="width:85px;">GST%</th>
+                                <th style="width:82px;">Unit</th>
+                                <th style="width:76px;">Qty</th>
+                                <th style="width:88px;">Rate ₹</th>
                                 <th class="text-end">Total ₹</th>
-                                <th style="width:40px;"></th>
+                                <th style="width:28px;"></th>
                             </tr>
                         </thead>
                         <tbody id="posCartBody">
-                            <tr id="posEmptyRow"><td colspan="7" class="text-center text-muted py-4">Click a product or scan barcode to add to bill.</td></tr>
+                            <tr id="posEmptyRow"><td colspan="6" class="text-center text-muted py-4">Click a product card or scan a barcode to add items.</td></tr>
                         </tbody>
                     </table>
                 </div>
-            </div>
 
-            <div class="erp-card p-3">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-3">
-                        <label class="form-label small mb-1">Cash Paid ₹</label>
-                        <input type="hidden" name="payments[0][payment_mode]" value="cash">
-                        <input type="number" step="0.01" min="0" name="payments[0][amount]" id="posPayCash" class="form-control form-control-sm pos-pay-input" value="0.00">
+                <div class="p-3 bg-light border-top border-bottom">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Estimated Taxable + GST</span>
+                        <span class="tabular-nums text-dark" id="posSubtotalDisplay">₹ 0.00</span>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small mb-1">UPI / Bank Paid ₹</label>
-                        <input type="hidden" name="payments[1][payment_mode]" value="upi">
-                        <input type="number" step="0.01" min="0" name="payments[1][amount]" id="posPayUpi" class="form-control form-control-sm pos-pay-input" value="0.00">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label small mb-1">Bill Disc ₹</label>
-                        <input type="number" step="0.01" min="0" name="bill_discount" id="posBillDiscount" class="form-control form-control-sm" value="0.00">
-                    </div>
-                    <div class="col-md-2">
-                        <div class="form-check mb-1">
-                            <input class="form-check-input" type="checkbox" name="is_gst" value="1" id="posIsGst" checked>
-                            <label class="form-check-label small" for="posIsGst">GST Bill</label>
+                    <div class="row g-2 align-items-center mb-2">
+                        <div class="col-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_gst" value="1" id="posIsGst" checked>
+                                <label class="form-check-label small fw-medium" for="posIsGst">GST Invoice</label>
+                            </div>
                         </div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="posExactCashBtn">Full Cash</button>
+                        <div class="col-6">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Disc ₹</span>
+                                <input type="number" step="0.01" min="0" name="bill_discount" id="posBillDiscount" class="form-control text-end" value="0.00">
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-2 text-end">
-                        <div class="small text-muted">Grand Total</div>
-                        <div class="h5 fw-bold text-primary mb-0" id="posGrandTotalDisplay">₹ 0.00</div>
+                    <div class="d-flex justify-content-between align-items-baseline pt-2 border-top">
+                        <span class="fw-bold">Grand Total</span>
+                        <span class="h4 fw-bold mb-0 tabular-nums" style="color:#17365D;" id="posGrandTotalDisplay">₹ 0.00</span>
                     </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                    <div class="small text-muted">Balance / Credit Due: <strong id="posCreditDueDisplay" class="text-danger">₹ 0.00</strong></div>
-                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
-                        <i class="bi bi-check2-circle me-1"></i> Generate Invoice
-                    </button>
+
+                <div class="p-3">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">Cash Paid ₹</label>
+                            <input type="hidden" name="payments[0][payment_mode]" value="cash">
+                            <input type="number" step="0.01" min="0" name="payments[0][amount]" id="posPayCash" class="form-control form-control-sm pos-pay-input tabular-nums" value="0.00">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">UPI / Bank Paid ₹</label>
+                            <input type="hidden" name="payments[1][payment_mode]" value="upi">
+                            <input type="number" step="0.01" min="0" name="payments[1][amount]" id="posPayUpi" class="form-control form-control-sm pos-pay-input tabular-nums" value="0.00">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" id="posExactCashBtn">Full Cash</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm flex-fill" id="posExactUpiBtn">Full UPI</button>
+                        <button type="button" class="btn btn-outline-warning btn-sm flex-fill" id="posCreditBtn">Credit</button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="small text-muted">Credit Due: <strong id="posCreditDueDisplay" class="text-danger tabular-nums">₹ 0.00</strong></div>
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i> Generate Invoice
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -152,6 +191,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const billDiscInput = document.getElementById('posBillDiscount');
     let rowIdx = 0;
 
+    function syncTierButtons(tier) {
+        tierSelect.value = tier;
+        document.querySelectorAll('.pos-tier-btn').forEach(b => {
+            const active = b.dataset.tier === tier;
+            b.className = 'btn pos-tier-btn ' + (active ? 'btn-primary' : 'btn-outline-secondary');
+        });
+        document.querySelectorAll('.pos-card-price').forEach(el => {
+            const val = parseFloat(tier === 'wholesale' ? el.dataset.wholesale : el.dataset.retail);
+            el.textContent = '₹ ' + val.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        });
+    }
+
+    document.querySelectorAll('.pos-tier-btn').forEach(btn => {
+        btn.addEventListener('click', () => syncTierButtons(btn.dataset.tier));
+    });
+    tierSelect.addEventListener('change', () => syncTierButtons(tierSelect.value));
+
     function addToCart(item) {
         if (!item) return;
         emptyRow.style.display = 'none';
@@ -172,15 +228,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tr.innerHTML = `
             <td>
-                <div class="small fw-semibold">${item.product_name}</div>
-                <div class="text-muted" style="font-size:0.72rem;">${item.sku}</div>
+                <div class="small fw-semibold lh-sm">${item.product_name}</div>
+                <div class="text-muted font-monospace" style="font-size:0.68rem;">${item.sku} &bull; ${item.gst_rate}%</div>
                 <input type="hidden" name="items[${idx}][variant_id]" value="${item.variant_id}">
             </td>
             <td><select name="items[${idx}][unit_id]" class="form-select form-select-sm pos-unit-sel">${unitOptions}</select></td>
-            <td><input type="number" step="0.0001" min="0.0001" name="items[${idx}][qty]" class="form-control form-control-sm pos-qty-inp" value="1"></td>
-            <td><input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" class="form-control form-control-sm pos-price-inp" value="${basePrice.toFixed(2)}"></td>
-            <td class="small text-muted">${item.gst_rate}%</td>
-            <td class="text-end fw-semibold small pos-line-total">0.00</td>
+            <td><input type="number" step="0.0001" min="0.0001" name="items[${idx}][qty]" class="form-control form-control-sm pos-qty-inp tabular-nums" value="1"></td>
+            <td><input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" class="form-control form-control-sm pos-price-inp tabular-nums" value="${basePrice.toFixed(2)}"></td>
+            <td class="text-end fw-semibold small pos-line-total tabular-nums">0.00</td>
             <td><button type="button" class="btn btn-sm btn-link text-danger p-0 pos-remove-btn"><i class="bi bi-trash"></i></button></td>
         `;
         cartBody.appendChild(tr);
@@ -215,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tr.querySelector('.pos-line-total').textContent = total.toFixed(2);
             grand += total;
         });
+        document.getElementById('posSubtotalDisplay').textContent = '₹ ' + grand.toLocaleString('en-IN', {minimumFractionDigits: 2});
         const disc = parseFloat(billDiscInput.value || '0');
         const netGrand = Math.max(0, Math.round(grand - disc));
         document.getElementById('posGrandTotalDisplay').textContent = '₹ ' + netGrand.toLocaleString('en-IN', {minimumFractionDigits: 2});
@@ -236,15 +292,35 @@ document.addEventListener('DOMContentLoaded', () => {
             searchInput.value = '';
             return;
         }
-        document.querySelectorAll('.pos-product-btn').forEach(btn => {
-            btn.style.display = btn.dataset.search.includes(q) ? '' : 'none';
+        document.querySelectorAll('.pos-product-wrap').forEach(card => {
+            card.style.display = card.dataset.search.includes(q) ? '' : 'none';
         });
+    });
+
+    document.getElementById('posFocusSearchBtn')?.addEventListener('click', () => searchInput?.focus());
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'F2') {
+            e.preventDefault();
+            searchInput?.focus();
+        }
     });
 
     document.getElementById('posExactCashBtn')?.addEventListener('click', () => {
         recalcTotals();
         const txt = document.getElementById('posGrandTotalDisplay').textContent.replace(/[^0-9.]/g, '');
         document.getElementById('posPayCash').value = parseFloat(txt || '0').toFixed(2);
+        document.getElementById('posPayUpi').value = '0.00';
+        recalcTotals();
+    });
+    document.getElementById('posExactUpiBtn')?.addEventListener('click', () => {
+        recalcTotals();
+        const txt = document.getElementById('posGrandTotalDisplay').textContent.replace(/[^0-9.]/g, '');
+        document.getElementById('posPayCash').value = '0.00';
+        document.getElementById('posPayUpi').value = parseFloat(txt || '0').toFixed(2);
+        recalcTotals();
+    });
+    document.getElementById('posCreditBtn')?.addEventListener('click', () => {
+        document.getElementById('posPayCash').value = '0.00';
         document.getElementById('posPayUpi').value = '0.00';
         recalcTotals();
     });

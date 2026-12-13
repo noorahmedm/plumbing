@@ -15,24 +15,30 @@ $initials = strtoupper(substr($parts[0], 0, 1) . (isset($parts[1]) ? substr($par
         <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex" type="button" id="sidebarToggleBtn" aria-label="Toggle sidebar">
             <i class="bi bi-layout-sidebar-inset"></i>
         </button>
-        <div class="d-flex align-items-center gap-2">
+        <nav aria-label="Breadcrumb" class="d-flex align-items-center gap-2">
             <span class="text-muted small d-none d-md-inline">PlumbingPro</span>
             <i class="bi bi-chevron-right text-muted small d-none d-md-inline"></i>
             <h1 class="h6 mb-0 fw-semibold"><?= View::e($title ?? 'Dashboard') ?></h1>
-        </div>
+        </nav>
     </div>
 
     <div class="d-flex align-items-center gap-2 gap-md-3">
-        <span class="badge text-bg-light border font-monospace d-none d-md-inline py-2 px-2">
+        <?php if (Auth::can('products.view')): ?>
+            <form method="GET" action="<?= View::url('/products') ?>" class="d-none xl-search d-xl-flex align-items-center position-relative" style="width:260px;">
+                <i class="bi bi-search text-muted position-absolute ms-2 ps-1 small" style="pointer-events:none;"></i>
+                <input type="search" name="q" class="form-control form-control-sm ps-4 bg-light" placeholder="Search SKUs, HSN, products..." aria-label="Global catalog search">
+            </form>
+        <?php endif; ?>
+        <span class="badge text-bg-light border font-monospace d-none d-lg-inline py-2 px-2">
             <i class="bi bi-calendar3 me-1 text-primary"></i><?= date('d-m-Y') ?> IST
         </span>
         <?php if (Auth::can('sales.create')): ?>
             <a href="<?= View::url('/pos') ?>" class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
-                <i class="bi bi-lightning-charge-fill"></i> Fast POS
+                <i class="bi bi-plus-lg"></i> Fast POS
             </a>
         <?php endif; ?>
         <?php if (Auth::can('reports.view')): ?>
-            <a href="<?= View::url('/notifications') ?>" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex" title="Notifications">
+            <a href="<?= View::url('/notifications') ?>" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex" title="Alerts & Notifications">
                 <i class="bi bi-bell"></i>
             </a>
         <?php endif; ?>
@@ -41,7 +47,7 @@ $initials = strtoupper(substr($parts[0], 0, 1) . (isset($parts[1]) ? substr($par
                 <button class="btn btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 px-2" type="button" data-bs-toggle="dropdown">
                     <span class="user-avatar-chip"><?= View::e($initials) ?></span>
                     <span class="d-none d-sm-inline fw-medium small"><?= View::e($fullName) ?></span>
-                    <span class="badge rounded-pill text-bg-primary d-none d-md-inline"><?= View::e($authUser['role_name'] ?? 'User') ?></span>
+                    <span class="badge rounded-pill text-bg-primary d-none d-lg-inline"><?= View::e($authUser['role_name'] ?? 'User') ?></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                     <li class="dropdown-header small">

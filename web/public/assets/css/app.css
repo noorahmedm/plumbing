@@ -201,6 +201,47 @@ body.sidebar-collapsed .erp-sidebar .sidebar-footer-box {
 .stitch-icon-warning { background: #FFEEDE; color: #2A1700; }
 .stitch-icon-danger { background: #FFEDEA; color: #BF0715; }
 
+.stitch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.stitch-pill-success { background: #C5FFC8; color: #002109; }
+.stitch-pill-warning { background: #FFEEDE; color: #855300; }
+.stitch-pill-danger { background: #FFEDEA; color: #BF0715; }
+.stitch-pill-primary { background: #EBF1FF; color: #001C3B; }
+.stitch-pill-accent { background: #B3FFF3; color: #00201D; }
+
+.pos-grid-card {
+    background: #FFFFFF;
+    border: 1px solid var(--erp-card-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    text-align: left;
+    transition: border-color 100ms ease-out, box-shadow 100ms ease-out, transform 100ms ease-out;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    width: 100%;
+}
+.pos-grid-card:hover {
+    border-color: var(--erp-primary);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+}
+
+.pipe-slot-card {
+    border: 1px solid var(--erp-card-border);
+    background: var(--erp-bg);
+    border-radius: 8px;
+    padding: 0.5rem;
+}
+
 .erp-card {
     background: var(--erp-surface);
     border: 1px solid var(--erp-card-border);

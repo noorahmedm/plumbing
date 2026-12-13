@@ -29,7 +29,7 @@ $canManage = Auth::can('purchases.manage');
     </form>
 </div>
 
-<div class="erp-card">
+<div class="erp-card overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -37,8 +37,8 @@ $canManage = Auth::can('purchases.manage');
                     <th>Supplier</th>
                     <th>GSTIN / State</th>
                     <th>Contact</th>
-                    <th>Total Purchases</th>
-                    <th>Outstanding Payable</th>
+                    <th class="text-end">Total Purchases</th>
+                    <th class="text-end">Outstanding Payable</th>
                     <th class="text-end">Ledger</th>
                 </tr>
             </thead>
@@ -54,12 +54,16 @@ $canManage = Auth::can('purchases.manage');
                         <div class="text-muted"><?= View::e($s['state_name'] . ' (' . $s['state_code'] . ')') ?></div>
                     </td>
                     <td class="small">
-                        <div><?= View::e($s['phone'] ?? '-') ?></div>
+                        <div class="font-monospace"><?= View::e($s['phone'] ?? '-') ?></div>
                         <div class="text-muted"><?= View::e($s['city'] ?? '') ?></div>
                     </td>
-                    <td class="small"><?= View::formatInr($s['total_purchases']) ?></td>
-                    <td class="fw-bold <?= (float) $s['outstanding_balance'] > 0 ? 'text-danger' : 'text-success' ?>">
-                        <?= View::formatInr($s['outstanding_balance']) ?>
+                    <td class="small text-end tabular-nums"><?= View::formatInr($s['total_purchases']) ?></td>
+                    <td class="text-end tabular-nums">
+                        <?php if ((float) $s['outstanding_balance'] > 0): ?>
+                            <span class="stitch-pill stitch-pill-warning"><?= View::formatInr($s['outstanding_balance']) ?></span>
+                        <?php else: ?>
+                            <span class="stitch-pill stitch-pill-success"><?= View::formatInr($s['outstanding_balance']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="text-end">
                         <a href="<?= View::url('/suppliers/' . (int) $s['id'] . '/ledger') ?>" class="btn btn-sm btn-outline-primary">Statement &amp; Pay</a>
