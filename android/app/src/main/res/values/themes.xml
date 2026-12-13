@@ -1,5 +1,0 @@
-<resources>
-    <style name="Theme.PlumbingErp" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#17365D</item>
-    </style>
-</resources>

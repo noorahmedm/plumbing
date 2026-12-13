@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- Debug APK only: permit HTTP over LAN/Wi-Fi for local XAMPP testing. Release builds enforce HTTPS via src/main. -->
-    <base-config cleartextTrafficPermitted="true" />
-</network-security-config>

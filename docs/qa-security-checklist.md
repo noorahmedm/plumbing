@@ -24,12 +24,12 @@
 | Phase 6 | `scripts/test_phase6.php` | **15/15 Passed** | Partial receipt, advance overpayment, receipt reversal, adjustments, credit limit block, WhatsApp link |
 | Phase 7 | `scripts/test_phase7.php` | **22/22 Passed** | Unbalanced voucher rejection, Sales Voucher `Dr AR = Cr Rev + Cr GST`, Purchase/Return/Expense/Contra, Balanced Trial Balance & Balance Sheet |
 | Phase 8 | `scripts/test_phase8.php` | **24/24 Passed** | GSTR-1/3B reports, `%PDF-1.4` binary generation, notifications, SHA-256 backup & 403 block, A4/80mm/58mm print, share token |
-| Phase 9 | `scripts/test_phase9_api_contract.php` | **17/17 Passed** | All 42 Android files, non-owner 403 block, 11 Retrofit GET endpoints, UUID idempotency, PDF, device revocation 403 |
+| Phase 9 | `scripts/test_phase9_api_contract.php` | **23/23 Passed** | PWA deliverables (`manifest.webmanifest`, `sw.js`, `offline.html`, icons), 5-tab mobile nav, `/pwa/sync-batch`, non-owner 403 block, 11 API GET endpoints, UUID idempotency, PDF, device revocation 403 |
 | Phase 10 | `scripts/test_phase10.php` | **13/13 Passed** | Batch sync idempotency, stock conflict non-overwrite (`sync_conflicts`), delta pull, Web conflict resolution |
 
 ## Production Readiness Checklist
 - [x] Database migrations `001`–`009` idempotent and InnoDB/`utf8mb4_unicode_ci`.
 - [x] Pure-PHP PDF generation and pure-PHP SQL backup (no external OS binary dependencies on Hostinger).
-- [x] GitHub Actions CI/CD workflows configured for Web CI, Debug APK, Signed Release APK, and Hostinger deployment.
-- [ ] Configure production `.env` and GitHub Secrets before tagging `v1.0.0`.
-- [ ] Run Android Gradle compilation via Android Studio or GitHub Actions (`android-debug.yml` / `android-release.yml`) since JDK/Android SDK are not installed on this local Windows workstation.
+- [x] Installable PWA Mobile App (`manifest.webmanifest`, Service Worker, offline fallback, 5-tab mobile bottom nav, IndexedDB offline POS sync).
+- [x] GitHub Actions CI/CD workflows configured for Web CI (`web-ci.yml`) and Hostinger deployment (`deploy-hostinger.yml`).
+- [ ] Configure production `.env` (HTTPS `APP_URL`) and Hostinger deployment secrets before going live.

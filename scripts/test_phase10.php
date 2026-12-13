@@ -92,14 +92,12 @@ assertTrue(
 // 2. Verify CI/CD workflows & documentation deliverables exist
 $requiredArtifacts = [
     '.github/workflows/web-ci.yml',
-    '.github/workflows/android-debug.yml',
-    '.github/workflows/android-release.yml',
     '.github/workflows/deploy-hostinger.yml',
     'docs/data-dictionary.md',
     'docs/api-documentation.md',
     'docs/hostinger-deployment.md',
     'docs/backup-recovery-guide.md',
-    'docs/android-installation.md',
+    'docs/pwa-mobile-guide.md',
     'docs/qa-security-checklist.md',
     'README.md',
 ];

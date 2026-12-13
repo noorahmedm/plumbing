@@ -23,7 +23,10 @@ $catalogJson = json_encode($posCatalog, JSON_UNESCAPED_UNICODE);
                 <div class="input-group">
                     <span class="input-group-text bg-white text-muted"><i class="bi bi-upc-scan"></i></span>
                     <input type="text" id="posSearchInput" class="form-control" placeholder="Scan barcode or search product name / SKU (F2)..." autofocus>
-                    <button type="button" class="btn btn-outline-secondary" id="posFocusSearchBtn" title="Focus search (F2)">
+                    <button type="button" class="btn btn-outline-primary" id="posCameraScanBtn" title="Camera Barcode Scan">
+                        <i class="bi bi-camera"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary d-none d-md-inline-flex" id="posFocusSearchBtn" title="Focus search (F2)">
                         <i class="bi bi-keyboard me-1"></i>F2
                     </button>
                 </div>
@@ -173,6 +176,22 @@ $catalogJson = json_encode($posCatalog, JSON_UNESCAPED_UNICODE);
     </div>
 </form>
 
+<!-- Camera Barcode Scanner Modal (PWA Mobile & Desktop Webcam) -->
+<div class="modal fade" id="posCameraModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title h6 fw-bold"><i class="bi bi-upc-scan me-1 text-primary"></i>Scan Product Barcode</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <video id="posCameraVideo" playsinline muted class="w-100 rounded border bg-dark" style="max-height:280px;object-fit:cover;"></video>
+                <div id="posCameraStatus" class="small text-muted mt-2">Initializing camera...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const catalog = <?= $catalogJson ?>;
@@ -298,6 +317,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('posFocusSearchBtn')?.addEventListener('click', () => searchInput?.focus());
+
+    // Mobile PWA Camera Barcode Scanner (BarcodeDetector + getUserMedia)
+    let scanStream = null;
+    let scanTimer = null;
+    const camModalEl = document.getElementById('posCameraModal');
+    const camVideo = document.getElementById('posCameraVideo');
+    const camStatus = document.getElementById('posCameraStatus');
+
+    function stopScanner() {
+        if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+        if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+    }
+    camModalEl?.addEventListener('hidden.bs.modal', stopScanner);
+
+    document.getElementById('posCameraScanBtn')?.addEventListener('click', async () => {
+        const modal = new bootstrap.Modal(camModalEl);
+        modal.show();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            camStatus.textContent = 'Camera requires HTTPS (or Chrome insecure-origin flag on LAN). Enter barcode in the search box instead.';
+            return;
+        }
+        try {
+            camStatus.textContent = 'Starting rear camera...';
+            scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            camVideo.srcObject = scanStream;
+            await camVideo.play();
+            if (!('BarcodeDetector' in window)) {
+                camStatus.textContent = 'Camera active, but BarcodeDetector API is unsupported in this browser. Type/scan barcode manually.';
+                return;
+            }
+            const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code'] });
+            camStatus.textContent = 'Point camera at product barcode...';
+            scanTimer = setInterval(async () => {
+                if (camVideo.readyState < 2) return;
+                try {
+                    const codes = await detector.detect(camVideo);
+                    if (codes.length > 0) {
+                        const raw = (codes[0].rawValue || '').trim();
+                        if (byBarcode[raw]) {
+                            addToCart(byBarcode[raw]);
+                            modal.hide();
+                        } else if (raw) {
+                            searchInput.value = raw;
+                            searchInput.dispatchEvent(new Event('input'));
+                            modal.hide();
+                        }
+                    }
+                } catch {}
+            }, 350);
+        } catch (err) {
+            camStatus.textContent = 'Camera permission denied or unavailable: ' + err.message;
+        }
+    });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'F2') {
             e.preventDefault();

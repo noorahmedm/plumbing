@@ -24,6 +24,7 @@ use App\Controllers\Web\InventoryController;
 use App\Controllers\Web\KhataController;
 use App\Controllers\Web\ProductController;
 use App\Controllers\Web\PurchaseController;
+use App\Controllers\Web\PwaController;
 use App\Controllers\Web\ReportController;
 use App\Controllers\Web\SalesController;
 use App\Controllers\Web\SettingsController;
@@ -37,8 +38,14 @@ use App\Middleware\CsrfMiddleware;
 use App\Middleware\PermissionMiddleware;
 
 return static function (Router $router): void {
-    // Public Web Auth Routes
+    // Public Web Auth & PWA Manifest Routes
     $router->get('/', [AuthController::class, 'home']);
+    $router->get('/manifest.webmanifest', [PwaController::class, 'manifest']);
+    $router->post('/pwa/sync-batch', [PwaController::class, 'syncBatch'], [
+        AuthMiddleware::class,
+        CsrfMiddleware::class,
+        [PermissionMiddleware::class, 'sales.create'],
+    ]);
     $router->get('/login', [AuthController::class, 'showLogin']);
     $router->post('/login', [AuthController::class, 'login'], [CsrfMiddleware::class]);
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);

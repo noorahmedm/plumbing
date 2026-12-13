@@ -29,6 +29,10 @@ $initials = strtoupper(substr($parts[0], 0, 1) . (isset($parts[1]) ? substr($par
                 <input type="search" name="q" class="form-control form-control-sm ps-4 bg-light" placeholder="Search SKUs, HSN, products..." aria-label="Global catalog search">
             </form>
         <?php endif; ?>
+        <span id="pwaNetStatusPill" class="stitch-pill stitch-pill-success d-none d-sm-inline-flex">Online</span>
+        <button type="button" id="pwaInstallBtn" class="btn btn-outline-primary btn-sm js-pwa-install-btn d-none">
+            <i class="bi bi-download me-1"></i>Install App
+        </button>
         <span class="badge text-bg-light border font-monospace d-none d-lg-inline py-2 px-2">
             <i class="bi bi-calendar3 me-1 text-primary"></i><?= date('d-m-Y') ?> IST
         </span>

@@ -5,8 +5,14 @@ use App\Core\View;
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#17365D">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <title><?= View::e($title ?? 'Sign In') ?> | PlumbingPro ERP</title>
+    <link rel="manifest" href="<?= View::url('/manifest.webmanifest') ?>">
+    <link rel="apple-touch-icon" href="<?= View::asset('icons/apple-touch-icon.png') ?>">
+    <link rel="icon" type="image/png" sizes="192x192" href="<?= View::asset('icons/icon-192.png') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
@@ -59,10 +65,15 @@ use App\Core\View;
         <div class="auth-card-stitch">
             <?= View::partial('partials/alerts', ['flashes' => $flashes ?? []]) ?>
             <?= $content ?? '' ?>
+            <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-3 js-pwa-install-btn d-none">
+                <i class="bi bi-phone me-1"></i> Install PlumbingPro App on Device
+            </button>
         </div>
     </main>
 </div>
+<script>window.__ERP_BASE__ = <?= json_encode(rtrim(View::url('/'), '/'), JSON_UNESCAPED_SLASHES) ?>;</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= View::asset('js/app.js') ?>"></script>
+<script src="<?= View::asset('js/pwa.js') ?>"></script>
 </body>
 </html>

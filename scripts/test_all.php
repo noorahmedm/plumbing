@@ -19,7 +19,7 @@ $scripts = [
     'Phase 6: Customer Khata & Collections' => 'scripts/test_phase6.php',
     'Phase 7: Double-Entry Accounting & Financials' => 'scripts/test_phase7.php',
     'Phase 8: GST Reports, Print, PDF & Backups' => 'scripts/test_phase8.php',
-    'Phase 9: Android Project & API Contract' => 'scripts/test_phase9_api_contract.php',
+    'Phase 9: PWA Mobile App & API Contract' => 'scripts/test_phase9_api_contract.php',
     'Phase 10: Offline Sync, Conflicts & CI/Docs' => 'scripts/test_phase10.php',
 ];
 

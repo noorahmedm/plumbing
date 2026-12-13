@@ -172,7 +172,7 @@ $logs = $overview['recent_audit_logs'] ?? [];
                         <span class="badge rounded-pill text-bg-primary tabular-nums"><?= (int) ($stats['active_users'] ?? 0) ?></span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span>Authorized Android Devices</span>
+                        <span>Authorized Sync Devices</span>
                         <span class="badge rounded-pill tabular-nums" style="background:#B3FFF3;color:#00201D;"><?= (int) ($stats['authorized_devices'] ?? 0) ?></span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">

@@ -23,11 +23,7 @@ web/storage/cache/*
 .DS_Store
 Thumbs.db
 
-# Android Build Outputs
-android/.gradle/
-android/build/
-android/*/build/
-android/local.properties
+# Build Outputs
 *.apk
 *.aab
 
