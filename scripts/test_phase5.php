@@ -69,10 +69,13 @@ function httpReq(string $method, string $url, array $options = []): array
 
 $pdo = Database::connection();
 
-// Clean slate for deterministic sales tests
+// Clean slate for deterministic sales tests (also clear Phase 6 receipt/adjustment tables if migrated so repeat runs are idempotent)
+$existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-foreach (['credit_notes', 'sales_return_items', 'sales_returns', 'delivery_items', 'delivery_challans', 'sale_payments', 'sale_items', 'sales', 'quotation_items', 'quotations'] as $tbl) {
-    $pdo->exec("TRUNCATE TABLE `{$tbl}`");
+foreach (['customer_adjustments', 'receipt_allocations', 'payment_receipts', 'credit_notes', 'sales_return_items', 'sales_returns', 'delivery_items', 'delivery_challans', 'sale_payments', 'sale_items', 'sales', 'quotation_items', 'quotations'] as $tbl) {
+    if (in_array($tbl, $existingTables, true)) {
+        $pdo->exec("TRUNCATE TABLE `{$tbl}`");
+    }
 }
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
