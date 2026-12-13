@@ -38,11 +38,12 @@ final class SalesController extends Controller
         $variants = $pdo->prepare("
             SELECT pv.id AS variant_id, pv.product_id, pv.sku, pv.variant_name, pv.retail_price, pv.wholesale_price,
                    pv.min_selling_price, p.name AS product_name, p.hsn_code, p.base_unit_id, p.is_cuttable_pipe,
-                   p.tax_inclusive, u.code AS base_unit_code, tr.rate_percent AS gst_rate,
+                   p.tax_inclusive, c.name AS category_name, u.code AS base_unit_code, tr.rate_percent AS gst_rate,
                    (SELECT pb.barcode FROM product_barcodes pb WHERE pb.variant_id = pv.id ORDER BY pb.is_primary DESC LIMIT 1) AS barcode,
                    COALESCE((SELECT SUM(sb.quantity - sb.reserved_qty) FROM stock_balances sb WHERE sb.variant_id = pv.id), 0.0000) AS stock_qty
             FROM product_variants pv
             INNER JOIN products p ON p.id = pv.product_id
+            INNER JOIN categories c ON c.id = p.category_id
             INNER JOIN units u ON u.id = p.base_unit_id
             INNER JOIN tax_rates tr ON tr.id = p.tax_rate_id
             WHERE pv.business_id = :bid AND p.is_active = 1 AND pv.is_active = 1

@@ -1,5 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Collapsible Sidebar State
+    // 1. Collapsible Sidebar State + Global Shortcuts (Ctrl+K search, F9 POS)
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            const gSearch = document.getElementById('globalQuickSearch');
+            if (gSearch) {
+                e.preventDefault();
+                gSearch.focus();
+                gSearch.select();
+            }
+        } else if (e.key === 'F9' && !document.getElementById('posForm')) {
+            const base = (window.__ERP_BASE__ || '').replace(/\/$/, '');
+            window.location.href = base + '/pos';
+        }
+    });
+
     const toggleBtn = document.getElementById('sidebarToggleBtn');
     if (toggleBtn) {
         const saved = localStorage.getItem('erp_sidebar_collapsed');

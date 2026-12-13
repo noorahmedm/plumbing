@@ -36,6 +36,7 @@ $isParties = str_starts_with($current, '/khata') || str_starts_with($current, '/
 
     <div class="erp-main">
         <?= View::partial('partials/topbar', ['title' => $title ?? 'Dashboard', 'authUser' => $authUser ?? null]) ?>
+        <?= View::partial('partials/module_tabs', ['currentPath' => $current]) ?>
 
         <main class="erp-content">
             <?= View::partial('partials/alerts', ['flashes' => $flashes ?? []]) ?>

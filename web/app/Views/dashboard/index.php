@@ -40,7 +40,34 @@ $logs = $overview['recent_audit_logs'] ?? [];
     </div>
 </div>
 
-<!-- Live Financial KPIs (Stitch Corporate Modern Cards) -->
+<!-- Zoho / GoFrugal Counter & Accounting Quick Launcher -->
+<div class="erp-card p-2 mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="small fw-bold text-uppercase text-muted px-2">Quick Actions:</span>
+        <?php if (Auth::can('sales.create')): ?>
+            <a href="<?= View::url('/pos') ?>" class="btn btn-primary btn-sm"><i class="bi bi-upc-scan me-1"></i>POS Billing</a>
+        <?php endif; ?>
+        <?php if (Auth::can('sales.view')): ?>
+            <a href="<?= View::url('/sales') ?>" class="btn btn-light border btn-sm"><i class="bi bi-receipt me-1 text-primary"></i>Invoices</a>
+            <a href="<?= View::url('/khata') ?>" class="btn btn-light border btn-sm"><i class="bi bi-wallet2 me-1 text-success"></i>Customer Khata</a>
+        <?php endif; ?>
+        <?php if (Auth::can('purchases.manage')): ?>
+            <a href="<?= View::url('/purchases/create') ?>" class="btn btn-light border btn-sm"><i class="bi bi-bag-plus me-1 text-warning"></i>Purchase Bill</a>
+        <?php endif; ?>
+        <?php if (Auth::can('inventory.view')): ?>
+            <a href="<?= View::url('/inventory') ?>" class="btn btn-light border btn-sm"><i class="bi bi-boxes me-1 text-info"></i>Inventory</a>
+            <a href="<?= View::url('/inventory/lots') ?>" class="btn btn-light border btn-sm"><i class="bi bi-rulers me-1 text-primary"></i>Pipe Lots</a>
+        <?php endif; ?>
+        <?php if (Auth::can('accounting.view')): ?>
+            <a href="<?= View::url('/accounting/statements') ?>" class="btn btn-light border btn-sm"><i class="bi bi-pie-chart me-1 text-secondary"></i>P&amp;L / Balance Sheet</a>
+        <?php endif; ?>
+        <?php if (Auth::can('reports.view')): ?>
+            <a href="<?= View::url('/reports/gst') ?>" class="btn btn-light border btn-sm"><i class="bi bi-percent me-1 text-danger"></i>GST GSTR-1/3B</a>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Live Financial KPIs -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="kpi-card">
