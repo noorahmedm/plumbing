@@ -1,5 +1,6 @@
 <?php
 use App\Core\Auth;
+use App\Core\Csrf;
 use App\Core\View;
 
 $pipeSkuCount = 0;
@@ -16,11 +17,12 @@ foreach ($items as $it) {
         <h2 class="h4 fw-bold mb-1">Inventory &amp; Pipe Cutting Management</h2>
         <p class="text-muted small mb-0">Track multi-unit stock (PCS, MTR, FT, KG, BOX, ROLL, LTR), full pipe lengths, and cut-pipe remnants.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="<?= View::url('/inventory/lots') ?>" class="btn btn-outline-primary btn-sm"><i class="bi bi-rulers me-1"></i> Pipe Cut Lots</a>
         <a href="<?= View::url('/inventory/movements') ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Movements</a>
         <?php if (Auth::can('inventory.manage')): ?>
-            <a href="<?= View::url('/inventory/adjustments') ?>" class="btn btn-primary btn-sm"><i class="bi bi-sliders me-1"></i> Stock Entry / Transfer</a>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#quickAdjustModal"><i class="bi bi-sliders me-1"></i> Stock Adjustment</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#quickTransferModal"><i class="bi bi-arrow-left-right me-1"></i> Transfer</button>
         <?php endif; ?>
     </div>
 </div>
@@ -150,3 +152,42 @@ foreach ($items as $it) {
         </table>
     </div>
 </div>
+
+<?php if (Auth::can('inventory.manage')): ?>
+<!-- Quick Stock Adjustment Modal -->
+<div class="modal fade" id="quickAdjustModal" tabindex="-1"><div class="modal-dialog"><form method="POST" action="<?= View::url('/inventory/adjustments') ?>" class="modal-content"><?= Csrf::field() ?>
+    <div class="modal-header"><h5 class="modal-title h6 fw-bold">Opening Stock / Adjustment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="mb-2"><label class="form-label small fw-semibold">Warehouse *</label><select name="warehouse_id" class="form-select form-select-sm" required><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= View::e($w['name']) ?></option><?php endforeach; ?></select></div>
+        <div class="mb-2"><label class="form-label small fw-semibold">Product Variant *</label><select name="variant_id" class="form-select form-select-sm" required><?php foreach ($items as $v): ?><option value="<?= (int) $v['variant_id'] ?>"><?= View::e($v['product_name'] . ' — ' . $v['sku'] . ' (' . $v['base_unit_code'] . ')') ?></option><?php endforeach; ?></select></div>
+        <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Reason *</label><select name="reason_type" class="form-select form-select-sm"><option value="opening">Opening Stock</option><option value="increase">Stock Increase (+)</option><option value="decrease">Stock Decrease (-)</option><option value="damaged">Damaged / Scrap (-)</option></select></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Entry Unit *</label><select name="unit_id" class="form-select form-select-sm"><?php foreach ($units ?? [] as $u): ?><option value="<?= (int) $u['id'] ?>"><?= View::e($u['code']) ?></option><?php endforeach; ?></select></div>
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Quantity *</label><input type="number" step="0.0001" min="0.0001" name="qty" class="form-control form-control-sm" required></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Cost / Entry Unit ₹</label><input type="number" step="0.01" min="0" name="unit_cost" class="form-control form-control-sm" value="0.00"></div>
+        </div>
+        <div class="mb-0"><label class="form-label small fw-semibold">Notes</label><input type="text" name="notes" class="form-control form-control-sm" placeholder="Audit / adjustment remark"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Post Adjustment</button></div>
+</form></div></div>
+
+<!-- Quick Warehouse Transfer Modal -->
+<div class="modal fade" id="quickTransferModal" tabindex="-1"><div class="modal-dialog"><form method="POST" action="<?= View::url('/inventory/transfers') ?>" class="modal-content"><?= Csrf::field() ?>
+    <div class="modal-header"><h5 class="modal-title h6 fw-bold">Warehouse Stock Transfer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">From *</label><select name="from_warehouse_id" class="form-select form-select-sm" required><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= View::e($w['name']) ?></option><?php endforeach; ?></select></div>
+            <div class="col-6"><label class="form-label small fw-semibold">To *</label><select name="to_warehouse_id" class="form-select form-select-sm" required><?php foreach ($warehouses as $idx => $w): ?><option value="<?= (int) $w['id'] ?>" <?= $idx === 1 ? 'selected' : '' ?>><?= View::e($w['name']) ?></option><?php endforeach; ?></select></div>
+        </div>
+        <div class="mb-2"><label class="form-label small fw-semibold">Product Variant *</label><select name="variant_id" class="form-select form-select-sm" required><?php foreach ($items as $v): ?><option value="<?= (int) $v['variant_id'] ?>"><?= View::e($v['product_name'] . ' — ' . $v['sku']) ?></option><?php endforeach; ?></select></div>
+        <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Unit *</label><select name="unit_id" class="form-select form-select-sm"><?php foreach ($units ?? [] as $u): ?><option value="<?= (int) $u['id'] ?>"><?= View::e($u['code']) ?></option><?php endforeach; ?></select></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Quantity *</label><input type="number" step="0.0001" min="0.0001" name="qty" class="form-control form-control-sm" required></div>
+        </div>
+        <div class="mb-0"><label class="form-label small fw-semibold">Notes</label><input type="text" name="notes" class="form-control form-control-sm" placeholder="Transfer remark"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Execute Transfer</button></div>
+</form></div></div>
+<?php endif; ?>

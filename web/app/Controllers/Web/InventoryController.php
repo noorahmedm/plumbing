@@ -44,6 +44,7 @@ final class InventoryController extends Controller
             'lowStockCount' => count($lowStock),
             'totalValuation' => $totalValuation,
             'warehouses' => $warehouses,
+            'units' => (new Unit())->listByBusiness($bizId, true),
             'selectedWarehouseId' => $warehouseId,
             'search' => $search,
         ]);

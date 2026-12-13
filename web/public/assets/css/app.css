@@ -242,6 +242,54 @@ body.sidebar-collapsed .erp-sidebar .sidebar-footer-box {
     padding: 0.5rem;
 }
 
+.erp-dt-toolbar {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--erp-card-border);
+    background: #FAFBFD;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.erp-dt-search {
+    max-width: 260px;
+}
+
+.erp-dt-filter {
+    width: auto;
+    min-width: 145px;
+    max-width: 210px;
+}
+
+.erp-dt-size {
+    width: auto;
+    min-width: 72px;
+}
+
+.erp-dt-footer {
+    padding: 0.65rem 1.25rem;
+    border-top: 1px solid var(--erp-card-border);
+    background: #FAFBFD;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.modal-content {
+    border: 1px solid var(--erp-card-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(23, 32, 51, 0.14);
+}
+
+.modal-header {
+    background: #FAFBFD;
+    border-bottom-color: var(--erp-card-border);
+}
+
 .erp-card {
     background: var(--erp-surface);
     border: 1px solid var(--erp-card-border);

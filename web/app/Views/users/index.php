@@ -9,7 +9,7 @@ $canManageDevices = Auth::can('devices.manage');
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="h4 fw-bold mb-1">Users, Roles &amp; Mobile Devices</h2>
-        <p class="text-muted small mb-0">Manage staff access, granular role permissions, active sessions, and owner Android devices.</p>
+        <p class="text-muted small mb-0">Manage staff access, granular role permissions, active sessions, and authorized mobile/API devices.</p>
     </div>
     <?php if ($canManageUsers): ?>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">

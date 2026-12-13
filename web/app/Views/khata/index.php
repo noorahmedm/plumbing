@@ -1,4 +1,6 @@
 <?php
+use App\Core\Auth;
+use App\Core\Csrf;
 use App\Core\View;
 ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -6,9 +8,14 @@ use App\Core\View;
         <h2 class="h4 fw-bold mb-1">Customer Khata &amp; Credit Management</h2>
         <p class="text-muted small mb-0">Live balances computed strictly from posted sales, receipts, returns, and adjustments.</p>
     </div>
-    <a href="<?= View::url('/khata/overdue') ?>" class="btn btn-outline-danger btn-sm">
-        <i class="bi bi-alarm me-1"></i> Overdue Aging (<span class="tabular-nums"><?= (int) $overdueCount ?></span>)
-    </a>
+    <div class="d-flex gap-2">
+        <a href="<?= View::url('/khata/overdue') ?>" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-alarm me-1"></i> Overdue Aging (<span class="tabular-nums"><?= (int) $overdueCount ?></span>)
+        </a>
+        <a href="<?= View::url('/customers') ?>" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-people me-1"></i> All Customers
+        </a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
@@ -86,8 +93,16 @@ use App\Core\View;
                             <span class="text-muted small">Settled</span>
                         <?php endif; ?>
                     </td>
-                    <td class="text-end">
-                        <a href="<?= View::url('/khata/customers/' . (int) $c['id']) ?>" class="btn btn-sm btn-primary">Open Khata</a>
+                    <td class="text-end text-nowrap">
+                        <?php if (Auth::can('sales.create') && (int) $c['id'] > 1): ?>
+                            <button type="button" class="btn btn-sm btn-outline-success js-open-collect-modal"
+                                    data-id="<?= (int) $c['id'] ?>"
+                                    data-name="<?= View::e($c['name']) ?>"
+                                    data-due="<?= number_format(max(0, $bal), 2, '.', '') ?>">
+                                Collect
+                            </button>
+                        <?php endif; ?>
+                        <a href="<?= View::url('/khata/customers/' . (int) $c['id']) ?>" class="btn btn-sm btn-primary">Ledger</a>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -95,3 +110,44 @@ use App\Core\View;
         </table>
     </div>
 </div>
+
+<?php if (Auth::can('sales.create')): ?>
+<div class="modal fade" id="khataCollectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="" id="khataCollectForm" class="modal-content">
+            <?= Csrf::field() ?>
+            <div class="modal-header">
+                <h5 class="modal-title h6 fw-bold"><i class="bi bi-cash-coin me-2 text-success"></i>Collect Payment — <span id="kcCustName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small fw-semibold">Receipt Date *</label><input type="date" name="receipt_date" value="<?= date('Y-m-d') ?>" class="form-control form-control-sm" required></div>
+                    <div class="col-6"><label class="form-label small fw-semibold">Mode *</label><select name="payment_mode" class="form-select form-select-sm"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="neft">NEFT</option><option value="cheque">Cheque</option></select></div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small fw-semibold">Amount ₹ *</label><input type="number" step="0.01" min="0.01" name="amount" id="kcAmountInp" class="form-control form-control-sm" required></div>
+                    <div class="col-6"><label class="form-label small fw-semibold">Reference / UTR</label><input type="text" name="reference_no" class="form-control form-control-sm"></div>
+                </div>
+                <div class="mb-0"><label class="form-label small fw-semibold">Notes</label><input type="text" name="notes" class="form-control form-control-sm" placeholder="Auto FIFO invoice allocation"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success btn-sm">Post Receipt</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.js-open-collect-modal').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const base = <?= json_encode(rtrim(View::url('/'), '/')) ?>;
+        document.getElementById('khataCollectForm').action = base + '/khata/customers/' + id + '/receipts';
+        document.getElementById('kcCustName').textContent = btn.dataset.name;
+        document.getElementById('kcAmountInp').value = parseFloat(btn.dataset.due) > 0 ? btn.dataset.due : '';
+        new bootstrap.Modal(document.getElementById('khataCollectModal')).show();
+    });
+});
+</script>
+<?php endif; ?>

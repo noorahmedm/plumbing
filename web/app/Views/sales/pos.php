@@ -104,7 +104,7 @@ $catalogJson = json_encode($posCatalog, JSON_UNESCAPED_UNICODE);
                 </div>
 
                 <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
-                    <table class="table table-sm align-middle mb-0" id="posCartTable">
+                    <table class="table table-sm align-middle mb-0" id="posCartTable" data-no-dt="true">
                         <thead class="table-light">
                             <tr>
                                 <th>Item</th>

@@ -49,6 +49,8 @@ final class ProductController extends Controller
             'filters' => $filters,
             'categories' => $masterData['categories'],
             'brands' => $masterData['brands'],
+            'units' => $masterData['units'],
+            'taxRates' => $masterData['tax_rates'],
         ]);
     }
 
