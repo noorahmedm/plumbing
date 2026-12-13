@@ -18,13 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 {
                     label: 'Sales (₹)',
                     data: series.sales || [],
-                    backgroundColor: 'rgba(15, 76, 129, 0.85)',
+                    backgroundColor: '#2563EB',
                     borderRadius: 6
                 },
                 {
                     label: 'Purchases (₹)',
                     data: series.purchases || [],
-                    backgroundColor: 'rgba(14, 165, 233, 0.75)',
+                    backgroundColor: '#0D9488',
                     borderRadius: 6
                 }
             ]

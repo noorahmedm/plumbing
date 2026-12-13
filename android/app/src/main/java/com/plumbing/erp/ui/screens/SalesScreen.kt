@@ -9,12 +9,15 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.plumbing.erp.data.remote.SaleCreateRequest
 import com.plumbing.erp.data.remote.SaleItemReq
 import com.plumbing.erp.data.remote.SalePaymentReq
 import com.plumbing.erp.hardware.BarcodeScannerDialog
+import com.plumbing.erp.ui.theme.ErpCanvas
+import com.plumbing.erp.ui.theme.ErpDeepNavy
 import com.plumbing.erp.ui.viewmodel.AppViewModel
 import java.time.LocalDate
 import java.util.UUID
@@ -58,9 +61,16 @@ fun SalesScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = ErpCanvas,
         topBar = {
             TopAppBar(
-                title = { Text("POS Billing") },
+                title = { Text("POS Billing", fontWeight = FontWeight.SemiBold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = ErpDeepNavy,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White,
+                    actionIconContentColor = Color.White
+                ),
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
                 actions = {
                     IconButton(onClick = { showScanner = true }) { Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan Barcode") }
