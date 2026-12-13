@@ -1,0 +1,42 @@
+name: Deploy Web App to Hostinger
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  deploy-hostinger:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3 for Pre-Deploy Lint
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Run PHP Syntax Check
+        run: find web database scripts -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Deploy via FTPS to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: /public_html/
+          exclude: |
+            **/.git*
+            **/.env
+            android/**
+            docs/**
+            web/storage/logs/*
+            web/storage/backups/*
+            web/storage/uploads/*
+            web/storage/cache/*

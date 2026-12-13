@@ -1,0 +1,36 @@
+# Environment & Secrets
+.env
+.env.local
+.env.production
+*.key
+*.keystore
+*.jks
+google-services.json
+
+# Storage & Backups
+web/storage/logs/*.log
+web/storage/backups/*.sql
+web/storage/backups/*.gz
+web/storage/backups/*.zip
+web/storage/uploads/*
+!web/storage/uploads/.gitkeep
+web/storage/cache/*
+!web/storage/cache/.gitkeep
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android Build Outputs
+android/.gradle/
+android/build/
+android/*/build/
+android/local.properties
+*.apk
+*.aab
+
+# Dependencies
+vendor/
+node_modules/

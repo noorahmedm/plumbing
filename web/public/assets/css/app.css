@@ -1,0 +1,200 @@
+:root {
+    --erp-primary: #0f4c81;
+    --erp-primary-dark: #0a365c;
+    --erp-accent: #0ea5e9;
+    --erp-sidebar-bg: #0f172a;
+    --erp-sidebar-width: 264px;
+    --erp-sidebar-collapsed: 74px;
+    --erp-bg: #f1f5f9;
+    --erp-card-border: #e2e8f0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--erp-bg);
+    color: #1e293b;
+}
+
+.erp-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.erp-sidebar {
+    width: var(--erp-sidebar-width);
+    background: var(--erp-sidebar-bg);
+    color: #cbd5e1;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.2s ease;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 1030;
+}
+
+body.sidebar-collapsed .erp-sidebar {
+    width: var(--erp-sidebar-collapsed);
+}
+
+body.sidebar-collapsed .erp-sidebar .nav-label,
+body.sidebar-collapsed .erp-sidebar .brand-text,
+body.sidebar-collapsed .erp-sidebar .nav-section-title,
+body.sidebar-collapsed .erp-sidebar .phase-badge {
+    display: none;
+}
+
+.erp-brand {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 64px;
+}
+
+.erp-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9, #0f4c81);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.erp-nav {
+    padding: 0.75rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.nav-section-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    padding: 0.75rem 0.75rem 0.35rem;
+    font-weight: 600;
+}
+
+.erp-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.erp-nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.erp-nav-link.active {
+    background: var(--erp-primary);
+    color: #fff;
+}
+
+.erp-nav-link.disabled-module {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.erp-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.erp-topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--erp-card-border);
+    min-height: 64px;
+    padding: 0.65rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.erp-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.kpi-card {
+    background: #fff;
+    border: 1px solid var(--erp-card-border);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    height: 100%;
+    transition: box-shadow 0.15s ease;
+}
+
+.kpi-card:hover {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+}
+
+.erp-card {
+    background: #fff;
+    border: 1px solid var(--erp-card-border);
+    border-radius: 12px;
+}
+
+.erp-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--erp-card-border);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.auth-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #0f4c81 60%, #0284c7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    padding: 2rem;
+}
+
+@media (max-width: 991.98px) {
+    .erp-sidebar {
+        display: none;
+    }
+    .erp-content {
+        padding: 1rem;
+    }
+}

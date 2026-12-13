@@ -1,0 +1,16 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to sensitive files and directories
+    RewriteRule ^(\.env|\.env\.example|\.gitignore|README\.md|database|scripts|docs|android|web/app|web/config|web/storage) - [F,L,NC]
+
+    # Allow requests already targeting web/public
+    RewriteCond %{REQUEST_URI} !/web/public/ [NC]
+    RewriteRule ^(.*)$ web/public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
