@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.plumbing.erp.BuildConfig
 import com.plumbing.erp.ui.viewmodel.AppViewModel
 
 @Composable
@@ -17,7 +18,7 @@ fun LoginScreen(vm: AppViewModel, onLoginSuccess: () -> Unit) {
 
     var identifier by remember { mutableStateOf("owner") }
     var password by remember { mutableStateOf("") }
-    var serverUrl by remember(currentUrl) { mutableStateOf(currentUrl.ifBlank { "http://10.0.2.2/plumbing/api/v1/" }) }
+    var serverUrl by remember(currentUrl) { mutableStateOf(currentUrl.ifBlank { BuildConfig.DEFAULT_BASE_URL }) }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),

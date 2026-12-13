@@ -26,9 +26,9 @@
    - Workflow `.github/workflows/android-release.yml` signs `app-release.apk` and attaches it to the GitHub Release.
 
 ## 3. Connecting Android to Local XAMPP vs. Production
-- **Android Emulator**: Use `http://10.0.2.2/plumbing/api/v1/` (already set as `DEFAULT_BASE_URL` in `debug` buildType).
+- **Android Emulator**: Enter `http://10.0.2.2/plumbing/api/v1/` on the Login screen's **Server API URL** field.
 - **Physical Android Phone on Wi-Fi**:
-  1. Run `ipconfig` on Windows PC (e.g., `192.168.1.25`).
+  1. Run `ipconfig` on Windows PC (currently `192.168.29.197`).
   2. Allow inbound TCP Port `80` in Windows Defender Firewall for Private networks.
-  3. On the Android Login screen, set **Server API URL** to `http://192.168.1.25/plumbing/api/v1/`.
-  4. Note: `network_security_config.xml` restricts cleartext HTTP to `10.0.2.2` / `localhost` / `127.0.0.1` by default; for LAN HTTP testing in debug, add your LAN IP to `network_security_config.xml` or use HTTPS in production (`https://erp.yourdomain.com/api/v1/`).
+  3. On the Android Login screen, confirm **Server API URL** is `http://192.168.29.197/plumbing/api/v1/`.
+  4. `src/debug/res/xml/network_security_config.xml` allows LAN HTTP in **debug** builds only; **release** builds use `src/main/res/xml/network_security_config.xml` (`cleartextTrafficPermitted="false"`) and enforce HTTPS (`https://erp.yourdomain.com/api/v1/`).

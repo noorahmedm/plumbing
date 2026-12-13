@@ -35,7 +35,8 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "DEFAULT_BASE_URL", "\"http://10.0.2.2/plumbing/api/v1/\"")
+            // Default to current PC Wi-Fi IP for physical device testing (editable on Login screen; use 10.0.2.2 in emulator)
+            buildConfigField("String", "DEFAULT_BASE_URL", "\"http://192.168.29.197/plumbing/api/v1/\"")
         }
         release {
             isMinifyEnabled = true
